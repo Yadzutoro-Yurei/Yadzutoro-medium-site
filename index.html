@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Монтаж кондиционеров и вентиляции в Москве и области. Выберите вариант установки и рассчитайте стоимость работ.">
+  <title>Бюро монтажа · Кондиционеры и вентиляция</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="brand" viewBox="0 0 42 36">
+      <path fill="currentColor" stroke="none" d="M0 13Q7-1 22 5T42 2Q35 16 20 10T0 13M0 23Q7 9 22 15T42 12Q35 26 20 20T0 23M0 33Q7 19 22 25T42 22Q35 36 20 30T0 33"/>
+    </symbol>
+    <symbol id="bubble" viewBox="0 0 24 24">
+      <path d="M20.9 11.6a8.9 8.9 0 0 1-12.6 8.1L3 21l1.5-5A9 9 0 1 1 21 11.6Z"/><path d="M8 10h8m-8 4h5"/>
+    </symbol>
+    <symbol id="calc" viewBox="0 0 24 24">
+      <rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8m0 5v6M8 12h.2m3.8 0h.2M8 15h.2m3.8 0h.2M8 18h.2m3.8 0h.2"/>
+    </symbol>
+    <symbol id="split" viewBox="0 0 48 48">
+      <rect x="3" y="7" width="42" height="22" rx="4"/><path d="M8 29v-7h32v7M8 25.5h32m-6-12h5M15 34q0 6-5 7m14-7v9m9-9q0 6 5 7"/>
+    </symbol>
+    <symbol id="vent" viewBox="0 0 48 48">
+      <rect x="4" y="4" width="40" height="40" rx="8"/><circle cx="24" cy="24" r="3.3"/>
+      <path id="blade" d="M21 22.5C13 13 24 6 30 11c2 2-4 5-4 10"/>
+      <use href="#blade" transform="rotate(90 24 24)"/><use href="#blade" transform="rotate(180 24 24)"/><use href="#blade" transform="rotate(270 24 24)"/>
+    </symbol>
+    <symbol id="tools" viewBox="0 0 48 48">
+      <path d="M32 5a12 12 0 0 0-13 15L5 34a5.7 5.7 0 0 0 8 8l14-14A12 12 0 0 0 42 15l-8 8-7-2-2-8Z"/><circle cx="10" cy="37" r="1.2"/>
+      <path d="M10 5v10M5 10h10m22 22v10m-5-5h10"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#services">Перейти к услугам</a>
+  <main>
+    <section class="hero" id="top" aria-labelledby="headline">
+      <div class="scenes">
+        <img class="scene current" src="living.jpg" alt="Гостиная с настенным кондиционером" fetchpriority="high">
+        <img class="scene" src="bedroom.jpg" alt="Спальня с вентиляционной решёткой над изголовьем" aria-hidden="true">
+        <img class="scene" src="office.jpg" alt="Переговорная с потолочным кондиционером" aria-hidden="true">
+      </div>
+      <header class="wrap bar">
+        <a class="logo" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg><span data-brand>Бюро монтажа</span></a>
+        <nav id="menu" aria-label="Разделы сайта">
+          <a href="#services">Услуги и цены</a>
+          <a href="#process">Как работаем</a>
+          <a href="#estimate">Калькулятор</a>
+          <a href="#faq">Вопросы</a>
+        </nav>
+        <button type="button" class="contact" data-discuss aria-label="Написать мастеру">
+          <svg aria-hidden="true"><use href="#bubble"/></svg><span>Написать мастеру</span>
+        </button>
+        <button type="button" class="toggle" aria-expanded="false" aria-label="Меню" aria-controls="menu"><span></span><span></span></button>
+      </header>
+      <div class="wrap main-copy">
+        <p class="area">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+          <span data-area>Москва и область</span>
+        </p>
+        <h1 id="headline"><span>Кондиционеры</span> <span>и вентиляция</span></h1>
+        <p class="intro"></p>
+        <a class="button warm" href="#estimate"><svg aria-hidden="true"><use href="#calc"/></svg>Рассчитать стоимость</a>
+      </div>
+      <div class="wrap gallery" aria-label="Варианты размещения техники" role="group">
+        <div class="progress" aria-hidden="true"><span id="position">01</span><div class="track"></div><span>03</span></div>
+        <div class="switches">
+          <span class="caption" aria-live="polite" aria-atomic="true">Гостиная · Настенная сплит-система</span>
+          <button type="button" class="circle" aria-label="Предыдущий интерьер" id="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button type="button" class="circle" aria-label="Следующий интерьер" id="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" id="services" aria-labelledby="services-title">
+      <div class="section-head">
+        <h2 id="services-title">Услуги и цены</h2>
+        <p>Стоимость работ за один прибор</p>
+      </div>
+      <div class="services" id="service-list"></div>
+    </section>
+    <section id="process" class="wrap section process" aria-labelledby="process-title" data-reveal>
+      <img src="installation.jpg" alt="Мастер проверяет положение внутреннего блока по уровню" loading="lazy" width="1402" height="1314">
+      <div class="steps">
+        <h2 id="process-title">Как проходит монтаж</h2>
+        <div><h3>До выезда</h3><p>Попросим фото стены и окна, уточним модель прибора. Если в квартире идёт ремонт, сверимся с планом мебели и розеток.</p></div>
+        <div><h3>На месте</h3><p>Покажем, где пройдут трубы и куда будет уходить вода. Согласуем смету до начала работ. Закроем мебель и пол в зоне монтажа.</p></div>
+        <div><h3>После установки</h3><p>Запустим систему, проверим дренаж и уберём за собой. Покажем, как настроить поток воздуха и снять фильтры для чистки.</p></div>
+      </div>
+    </section>
+    <section id="estimate" aria-labelledby="estimate-title">
+      <div class="wrap section calculator" data-reveal>
+        <div>
+          <h2 id="estimate-title">Расчёт стоимости</h2>
+          <form id="calculator">
+            <label for="service">Какие работы нужны?</label>
+            <div class="select"><select id="service"></select></div>
+            <div class="quantity">
+              <label for="quantity">Количество приборов</label>
+              <div class="stepper">
+                <button type="button" aria-label="Уменьшить количество" id="minus">−</button>
+                <input id="quantity" type="number" inputmode="numeric" min="1" max="99" required value="1">
+                <button type="button" aria-label="Увеличить количество" id="plus">+</button>
+              </div>
+            </div>
+            <p class="error" hidden>Укажите целое число от 1 до 99.</p>
+          </form>
+        </div>
+        <div class="summary">
+          <p id="unit"></p><output id="result" form="calculator" for="quantity service" aria-live="polite"></output>
+          <p id="scope"></p>
+          <p class="note">Техника, материалы и выезд оплачиваются отдельно. Точную сумму мастер назовёт после оценки по фото или осмотра.</p>
+          <button type="submit" class="button dark" form="calculator">Обсудить смету</button>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section faq" id="faq" aria-labelledby="faq-title" data-reveal>
+      <h2 id="faq-title">Частые вопросы</h2>
+      <div>
+        <details><summary>Когда ставить кондиционер, если идёт ремонт?</summary><p>Свяжитесь с мастером до отделки стен. На первом выезде можно спрятать трубы и вывести дренаж. После покраски или оклейки стен останется установить блоки и запустить систему.</p></details>
+        <details><summary>Можно ли установить кондиционер в готовой квартире?</summary><p>Да. Трассу внутри комнаты можно закрыть декоративным коробом. По фотографии стены мастер предложит варианты расположения блока и короба.</p></details>
+        <details><summary>Что выбрать для спальни — бризер или кондиционер?</summary><p>Если в комнате жарко, подойдёт кондиционер. Если с закрытым окном душно, бризер подаст воздух с улицы и отфильтрует его. В одной спальне можно установить оба прибора.</p></details>
+        <details><summary>Какие фотографии прислать для оценки?</summary><p>Снимите стену целиком, захватив потолок и окно. Если техника уже куплена, добавьте фото наклейки с моделью. Укажите район, этаж и примерную площадь комнаты.</p></details>
+        <details><summary>Куда выезжает бригада?</summary><p>Зона выезда — <span data-area></span>. Укажите район или ближайший населённый пункт, и мы рассчитаем стоимость дороги.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="bottom">
+        <a class="logo" href="#top"><svg aria-hidden="true"><use href="#brand"/></svg><span data-brand></span></a>
+        <span data-area></span>
+        <button type="button" class="contact" data-discuss><svg aria-hidden="true"><use href="#bubble"/></svg>Написать мастеру</button>
+      </div>
+      <div class="legal"><small id="demo">Концепт для портфолио. Цены и изображения приведены для примера.</small><a href="#top">Наверх</a></div>
+    </div>
+  </footer>
+  <dialog aria-labelledby="dialog-title">
+    <div class="dialog-body">
+      <button type="button" class="close" aria-label="Закрыть">×</button>
+      <h2 id="dialog-title">Сообщение мастеру</h2>
+      <label for="draft">Уточните район, модель техники и удобное время.</label>
+      <textarea id="draft" rows="6"></textarea>
+      <p class="note" id="demo-note">Демо для портфолио. Сообщение можно скопировать. Отправка мастеру отключена.</p>
+      <div class="dialog-actions">
+        <button type="button" id="copy" class="button dark">Скопировать текст</button>
+        <a class="button" id="contact-link" target="_blank" rel="noopener" hidden>Связаться с мастером</a>
+      </div>
+      <p role="status" id="status"></p>
+    </div>
+  </dialog>
+  <script src="settings.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
+
