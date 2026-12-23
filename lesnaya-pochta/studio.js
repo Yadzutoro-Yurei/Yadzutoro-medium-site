@@ -6,7 +6,7 @@ const tones=['fox','bear','hare'], backgrounds=['Лисёнком','Медвеж
 const base=$('#postcard'), area=$('.stickers'), prompt=$('#greeting'), tip=$('#tip'), rack=$('.rack');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const loadAsset=name=>typeof embedded==='undefined'?name:embedded[name]||name;
-const card={scene:0,items:[{id:3,x:.115,y:.764,a:-14},{id:1,x:.396,y:.183,a:19}]};
+const card={scene:0,items:[{id:3,x:.115,y:.764,a:-14},{id:1,x:.17,y:.134,a:-12}]};
 let selected=-1,history=[],drawing=0,drag=null,ready=false,started=false;
 const photos=tones.map(()=>new Image()), ctx=base.getContext('2d');
 const atoms=atlas.map((name,i)=>{

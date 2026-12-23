@@ -14,9 +14,9 @@ nav a[href="#atelier"]{color:#933710}
 [data-season="winter"] .coneEdge{display:block}
 [data-season="autumn"] .flowerEdge{content:url(art2.webp)}
 [data-season="autumn"] .berryEdge{rotate:158deg}
-.heartNote{position:absolute;z-index:2;pointer-events:none;transform:translate(-116%,23%) rotate(-12deg);font:650 clamp(20px,1.85vw,33px)/1 Caveat,cursive;white-space:nowrap;color:#60351f;text-shadow:0 1px 5px #ffe2b6}
+.heartNote{position:absolute;z-index:2;pointer-events:none;transform:translate(-160%,-92%) rotate(-12deg);font:650 clamp(20px,1.85vw,33px)/1 Caveat,cursive;white-space:nowrap;color:#60351f;text-shadow:0 1px 5px #ffe2b6}
 .penpath{display:block;width:4em;height:auto;margin-left:auto}
-.heartNote .penpath{transform:scaleX(-1) rotate(24deg);width:3.3em;margin-right:-.45em;margin-top:-.1em}
+.heartNote .penpath{transform:scaleX(-1) rotate(-35deg);width:3.5em;margin-right:-1.55em;margin-top:-.1em}
 .heartTarget:before{content:'';position:absolute;width:24%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 2px #fff3c8,0 0 10px 4px #ffcd7b;animation:throb 3s ease-out infinite}
 @keyframes throb{0%,52%{opacity:0;transform:scale(.7)}60%{opacity:.94}93%,100%{opacity:0;transform:scale(1.7)}}
 .heartTarget:hover+.heartNote .penpath{animation:scribble .6s both}
@@ -100,7 +100,7 @@ figure.seen .rubber{animation:rub .44s .3s var(--ease) both}
 #atelier:before{background:#fff8e9}
 .workshop{display:flex;flex-direction:column;align-items:stretch;padding:79px 0 max(215px,41vw);width:min(89%,565px);position:relative}
 .stars{background:linear-gradient(to bottom,#0b393a00 48%,#0b383a 50%,#0b383a00 72%);height:100%}
-.intro{margin:0}.intro h2{font-size:clamp(37px,10vw,54px)}.intro h2 br{display:none}.intro h2 em:before{content:" "}.intro p{margin:13px 0 20px}.intro label{font-size:14px}
+.intro{margin:0}.intro h2{font-size:clamp(37px,10vw,54px)}.intro h2 br{display:inline}.intro p{margin:13px 0 20px}.intro label{font-size:14px}
 .bench{margin-top:41px}.cardStage{margin-bottom:31px}
 .rack{padding:7px 3px;gap:0}.rack button{min-height:40px}
 .edits{gap:7px;margin:20px auto 13px}.edits button:not(.primary){width:39px}.edits .primary{min-height:44px;font-size:14px;padding:0 14px;margin:0;gap:6px}
