@@ -29,11 +29,11 @@ function aim(){
  const r=q('.current img').getBoundingClientRect(),hr=hero.getBoundingClientRect();
  const w=Math.max(r.width,r.height*1.5),h=w/1.5;
  const [px,py]=getComputedStyle(q('.current img')).objectPosition.split(' ').map(s=>parseFloat(s)/100);
- q('.heartTarget').style.left=((r.width-w)*px+w*.6)+'px';
- q('.heartTarget').style.top=(r.top-hr.top+(r.height-h)*py+h*.56)+'px';
+ q('.heartNote').style.left=q('.heartTarget').style.left=((r.width-w)*px+w*.6)+'px';
+ q('.heartNote').style.top=q('.heartTarget').style.top=(r.top-hr.top+(r.height-h)*py+h*.56)+'px';
 }
 new ResizeObserver(aim).observe(hero);
-function update(){
+function update(){hero.dataset.season=cast[index].season;
  const a=cast[index];
  q('#from').textContent='от '+a.from;
  q('#from').classList.toggle('long',index!==0);
@@ -42,7 +42,7 @@ function update(){
  all('[data-author]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
  all('[data-friend]').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
  const w=q('.weather');w.className='weather '+a.season;w.replaceChildren();
- if(!reduced.matches)for(let k=0;k<(index===2?31:14);k++){
+ if(!reduced.matches)for(let k=0;k<(index===2?23:9);k++){
   let mot=document.createElement('i');mot.style.cssText='--size:'+(index===1?10+Math.random()*11:3+Math.random()*5)+'px;--x:'+(48+Math.random()*57)+'%;--y:'+Math.random()*91+'%;--time:'+(5+Math.random()*7)+'s;--delay:-'+Math.random()*10+'s';w.append(mot);
  }
 }
@@ -96,12 +96,12 @@ function menu(on){q('#menu').setAttribute('aria-expanded',on);q('nav').classList
 q('#menu').onclick=()=>menu(!q('nav').classList.contains('expanded'));
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-function shut(){[bag,letter].forEach(d=>{if(d.open)d.close()})}
+function shut(){[bag,letter,q('#secret')].forEach(d=>{if(d.open)d.close()})}
 all('dialog').forEach(d=>{d.querySelector('.close').onclick=shut;d.addEventListener('click',e=>{let b=d.getBoundingClientRect();if(e.target===d&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))shut()})});
 function read(){
  const a=cast[desired];q('#hi').textContent='Привет, '+(kid.value.trim()||'Саша')+'!';
  q('#story').replaceChildren(...a.story.map(t=>{let p=document.createElement('p');p.textContent=t;return p}));
- q('.signed').textContent=a.sign;q('.page img').src=a.key+'-face.webp';letter.showModal();q('.page').scrollTop=0;rustle();
+ q('.signed').textContent=a.sign;q('.page .portrait').src=a.key+'-face.webp';letter.showModal();q('.page').scrollTop=0;rustle();
 }
 all('[data-read]').forEach(el=>el.onclick=read);q('.print').onclick=()=>window.print();
 function order(){shut();q('#how').scrollIntoView({block:'center'});kid.focus({preventScroll:true})}
