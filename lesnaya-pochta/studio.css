@@ -148,7 +148,7 @@ footer{position:relative;background:#17382e url(paper.webp) center/320px;backgro
 #bag{background:#fffaee url(paper.webp) center/270px;background-blend-mode:soft-light}
 #bag h2:after{content:'';display:block;width:116px;height:6px;border-radius:50%;border-top:2px solid #b85834;rotate:-3deg;margin-top:8px}
 @media(max-width:760px){
-.spruce{right:-15%;width:48%}.posy{left:-20%;width:38%;bottom:-2%}.make{gap:76px}.desk{padding-top:32px}
+.spruce{right:-26px;top:-9px;width:104px}.posy{left:-20%;width:38%;bottom:-2%}.make{gap:76px}.desk{padding-top:32px}
 .topLeaf{right:-10%;width:30%}.mushrooms{bottom:12%}.deskNote{top:-13%}.desk:before{top:13%;height:63%}
 .faq{display:block;padding-block:60px 87px}.nest{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}.nest h2{font-size:clamp(35px,8vw,54px)}
 .mailbox{width:34%;margin:0}.mailbox span{top:auto;bottom:-13px;left:4%;font-size:18px}
