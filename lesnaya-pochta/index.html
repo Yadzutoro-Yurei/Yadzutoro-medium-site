@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лесная почта — именные письма для детей</title>
+<meta name="description" content="Выберите лесного друга и прочитайте его письмо вместе с ребёнком. Внутри конверта — именная сказка, открытка и наклейки.">
+<meta name="theme-color" content="#fff0d4"><link rel="icon" href="icon.svg">
+<link rel="preload" href="Lora.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="Lora-Italic.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 8 6.4q1 .8 2 0L21 6M3 18l6-6m12 6-6-6"/></symbol>
+<symbol id="cart" viewBox="0 0 24 24"><path d="M5 8h14l2 12q0 1-2 1H5q-2 0-2-1zM8 10V7c0-6 8-6 8 0v3"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6M19 6q6 6 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="leaf" viewBox="0 0 42 42"><path d="M4 35Q20 21 24 5M14 25Q0 22 8 10Q16 14 14 25M18 20Q21 10 35 15Q30 24 18 20M10 30Q18 22 27 30Q18 36 10 30M23 10Q23 1 31 2Q32 9 23 10"/></symbol>
+</defs></svg>
+<main>
+<section class="hero" id="home" aria-label="Выбор лесного друга">
+<div class="land" aria-hidden="true">
+<div class="scene current"><img src="fox.webp" srcset="fox-s.webp 1020w, fox.webp 1536w" sizes="(max-width:760px) 140vw, 100vw" fetchpriority="high" alt=""></div>
+<div class="scene"><img alt=""></div>
+<div class="fold"></div><div class="airmail"></div><div class="weather"></div>
+</div>
+<header>
+<a href="#home" class="brand"><img src="icon.svg" width="57" height="48" alt="">Лесная почта</a>
+<nav id="links"><a href="#inside">Что внутри</a><a href="#how">Как заказать</a><a href="#faq">Вопросы</a></nav>
+<div class="actions"><button type="button" class="sound round" aria-pressed="false" aria-label="Звуки леса" title="Звуки леса"><svg><use href="#mute"/></svg></button>
+<button type="button" class="cartBtn" data-cart><svg><use href="#cart"/></svg><span>Корзина</span><b id="count">0</b></button>
+<button type="button" id="menu" aria-label="Меню" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button></div>
+</header>
+<div class="copy">
+<h1>Письмо<svg class="plane" viewBox="0 0 200 110" aria-hidden="true"><path class="route" d="M4 81C76 111 122 22 83 34C41 47 105 109 155 32" stroke="#794726" stroke-dasharray="4 6" stroke-width="1.8"/><g fill="#c14c29" stroke="#ac3c1b" stroke-width="1.4" stroke-linejoin="round"><path d="M140 17 197 3 172 49 164 30 151 38 154 26Z"/><path d="M151 38 154 26 195 4 164 30" fill="#ffe5b6"/><path d="M164 30l-13 8 13-16" fill="#9d371c" stroke="none"/></g></svg>
+<em id="from" aria-live="polite">от Лисёнка</em></h1>
+<p>Именная сказка для ребёнка в настоящем<br class="wide"> конверте с открыткой и наклейками.</p>
+<div class="tools"><button class="primary" data-order><svg><use href="#mail"/></svg>Заказать за 690 ₽</button>
+<button class="read" data-read><svg><use href="#book"/></svg>Читать письмо</button></div>
+</div>
+<div class="switcher" role="group" aria-label="Кто напишет письмо">
+<button class="round step" data-step="-1" aria-label="Предыдущий герой"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<div class="friends"></div>
+<button class="round step" data-step="1" aria-label="Следующий герой"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<button class="heartTarget" data-read aria-label="Распечатать конверт и прочитать письмо"></button>
+<div class="tear"></div>
+</section>
+<section class="spread wrap" id="inside">
+<figure><img src="kit.webp" width="1448" height="1086" alt="Конверт с красной печатью, открытка с Лисёнком и лист наклеек на деревянном столе" loading="lazy"><figcaption>С приветом из леса! <span>♡</span></figcaption></figure>
+<div><svg class="sprig"><use href="#leaf"/></svg><h2>Что шуршит<br><em>в конверте?</em></h2>
+<p>Сначала ребёнок увидит на конверте своё имя. Потом сломает печать с сердечком и найдёт три маленьких подарка.</p>
+<ul><li><b>Письмо-сказку</b> с заданием от лесного друга</li><li><b>Открытку</b> с иллюстрацией из истории</li><li><b>Наклейки</b> со зверятами и лесными находками</li></ul>
+<button class="read" data-read><svg><use href="#book"/></svg>Прочитать сказку</button>
+</div></section>
+<section id="how">
+<div class="wrap make">
+<div><h2>Кому отправим<br><em>письмо?</em></h2><p>Выбери, кто напишет сказку, и укажи имя ребёнка. Именно так оно появится в письме.</p>
+<form id="builder">
+<fieldset><legend>От кого</legend><div class="authors"></div></fieldset>
+<label for="kid">Имя ребёнка</label><input id="kid" maxlength="24" autocomplete="off" type="text" placeholder="Например, Саша" required pattern=".*\S.*">
+<button class="primary" type="submit"><svg><use href="#cart"/></svg>В корзину за 690 ₽</button></form></div>
+<div class="desk">
+<button class="envelope" data-read aria-label="Прочитать письмо с указанным именем">
+<span class="stamp"><img class="portrait" src="fox-face.webp" alt=""></span><span class="postmark">❧</span>
+<span class="addr">Кому <strong id="recipient">Саша</strong></span><span class="addr">От кого <strong id="sender">Лисёнок</strong></span></button>
+<button data-read class="read"><svg><use href="#book"/></svg>Открыть письмо</button>
+</div></div></section>
+<section class="wrap faq" id="faq"><h2>Вопросы<br><em>о письмах</em></h2>
+<div><details><summary>Для какого возраста эти истории?</summary><p>Для детей от 4 до 9 лет. Малышам можно читать вслух перед сном, а ребята постарше справятся сами.</p></details>
+<details><summary>Истории у зверят разные?</summary><p>Да. Лисёнок ищет пропавший солнечный луч, Медвежонок собирает звуки осени, а Зайчонок читает следы на снегу. У каждого своё задание.</p></details>
+<details><summary>Можно заказать для двух детей?</summary><p>Добавь письмо для первого ребёнка в корзину, затем выбери «Ещё письмо» и впиши второе имя. Можно выбрать разных героев.</p></details>
+<details><summary>Сколько стоит доставка?</summary><p>В этом примере обычная почтовая доставка по России включена в стоимость. Ориентировочный срок — 7–14 дней. Это демонстрационный магазин, поэтому оплачивать заказ и указывать адрес не нужно.</p></details>
+</div></section></main>
+<footer><div class="wrap"><a href="#home" class="brand"><img src="icon.svg" width="53" height="44" alt="">Лесная почта</a><span>Демо-магазин · Yadzutoro</span><a href="#home">К началу</a></div></footer>
+<dialog id="letter" aria-labelledby="hi"><button class="round close" aria-label="Закрыть письмо"><svg><use href="#close"/></svg></button>
+<article class="page"><img class="portrait" src="fox-face.webp" alt=""><h2 id="hi"></h2><div id="story"></div><div class="signed"></div>
+<div class="tools"><button class="primary" data-order>Заказать письмо</button><button class="read print">Распечатать</button></div></article>
+<div class="opening" aria-hidden="true"><div class="flap"></div><div class="seal">♥</div></div></dialog>
+<dialog id="bag" aria-labelledby="bagtitle"><button class="round close" aria-label="Закрыть корзину"><svg><use href="#close"/></svg></button><h2 id="bagtitle">Корзина</h2><div id="contents" aria-live="polite"></div></dialog>
+</body></html>
