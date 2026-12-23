@@ -149,3 +149,25 @@ footer .wrap{padding-block:30px}footer span{order:3;flex:0 0 100%}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}.opening,.weather,.fold,.airmail{display:none!important}}
 @media print{body>*:not(#letter){display:none!important}body:has(dialog[open]){overflow:visible}#letter,.page{position:static!important;max-height:none;overflow:visible;width:100%;box-shadow:none;animation:none!important;background:white}#letter::backdrop,.close,.opening,.page .tools{display:none!important}#letter::backdrop{background:transparent}}
 
+
+/* Keep the stamp perforation confined to the edges. */
+.stamp{mask:radial-gradient(circle at center,transparent 2.4px,#000 2.75px) -5px -5px/10px 10px,linear-gradient(#000 0 0) center/calc(100% - 9px) calc(100% - 9px) no-repeat}
+@media(min-width:761px){
+.scene{background:var(--paper) var(--sky,url(fox-sky.webp)) center top/260px}
+.scene>img{mask-image:linear-gradient(to bottom,transparent 0%,#0002 7%,#000 15.5%)}
+.scene{--header-mask:radial-gradient(ellipse 29% 14% at 48% 3%,transparent 35%,#000 95%)}
+.scene>img{mask-image:var(--header-mask)}
+}
+@media(max-width:380px){
+.cartBtn{background:var(--cream);padding:0 6px;gap:3px;height:34px}.cartBtn svg{display:block;width:17px}.cartBtn b{font-size:12px;line-height:18px;min-width:18px}
+header .brand{gap:4px;font-size:clamp(15px,5vw,18px)}
+#menu{width:29px}.copy p{max-width:34ch;text-wrap:balance}.copy p br{display:none}
+.scene>img{height:calc(100% - 296px)}
+}
+@media(max-width:345px){.sound{width:29px;height:29px}.sound svg{width:17px}.copy p{font-size:14px}.copy{top:73px}.copy .tools{gap:9px}.copy .tools button{font-size:13px}.copy .primary{padding:0 10px}.authors{gap:4px}.author{font-size:13px}}
+@media(min-width:761px) and (max-width:990px){.copy .tools{font-size:14px}.copy p{font-size:16px}.tools .primary{padding:0 1em}}
+@media(min-width:761px) and (max-width:900px){.brand{font-size:20px}.actions{gap:8px}nav{gap:15px}.copy{left:4%}.copy .tools{gap:12px}.copy .read svg{display:none}}
+.fold{height:140%;top:-20%;background:linear-gradient(90deg,transparent 0%,#4c230e24 17%,#60391550 28%,#fff5dc 29%,#fffbef 37%,#f6dfbd 53%,#d1af80 70%,#673a1b66 71%,transparent 100%)}
+.fold:before{content:"";position:absolute;inset:0 30% 0 29%;background:url(paper.webp);opacity:.37;mix-blend-mode:multiply}
+@media(max-width:760px){.airmail{width:84px}}
+

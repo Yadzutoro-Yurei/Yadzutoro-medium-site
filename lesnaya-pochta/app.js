@@ -25,6 +25,14 @@ function nameOnPaper(){
  kid.setCustomValidity('');
 }
 kid.addEventListener('input',nameOnPaper);
+function aim(){
+ const r=q('.current img').getBoundingClientRect(),hr=hero.getBoundingClientRect();
+ const w=Math.max(r.width,r.height*1.5),h=w/1.5;
+ const [px,py]=getComputedStyle(q('.current img')).objectPosition.split(' ').map(s=>parseFloat(s)/100);
+ q('.heartTarget').style.left=((r.width-w)*px+w*.6)+'px';
+ q('.heartTarget').style.top=(r.top-hr.top+(r.height-h)*py+h*.56)+'px';
+}
+new ResizeObserver(aim).observe(hero);
 function update(){
  const a=cast[index];
  q('#from').textContent='от '+a.from;
@@ -54,14 +62,18 @@ async function turn(){
  const fold=q('.fold'),fly=q('.airmail'),title=q('#from');
  const opts={duration:950,easing:'cubic-bezier(.58,.04,.22,1)',fill:'both'};
  if(animate){
-  const edge=dir>0?['inset(0 0 0 110%)','inset(0 0 0 -10%)']:['inset(0 110% 0 0)','inset(0 -10% 0 0)'];
+  const x=hero.clientWidth,h=hero.clientHeight,fw=x*.14;
+  const poses=[x*1.14,-x*.14];if(dir<0)poses.reverse();
+  const slope=Math.min(.09,.094*x/h)*dir;
+  const edge=poses.map(n=>{
+   const lt=n-h*slope/2,lb=n+h*slope/2,end=dir>0?2*x:-x;
+   return 'polygon('+lt+'px 0,'+end+'px 0,'+end+'px 100%,'+lb+'px 100%)'
+  });
   next.classList.add('incoming');
   const move=next.animate(edge.map(clipPath=>({clipPath})),opts);
-  const x=hero.clientWidth,fw=x*.14;
   fold.style.display=fly.style.display='block';
-  const poses=[x*1.1-fw/2,-x*.1-fw/2];if(dir<0)poses.reverse();
-  const roll=fold.animate(poses.map(n=>({transform:'translate3d('+n+'px,0,0) scaleX('+dir+')'})),opts);
-  let flight=fly.animate([0,.27,.54,.8,1].map((n,t)=>({offset:n,transform:'translate3d('+((dir>0?1-n:n)*1.2*x-.1*x-56)+'px,'+[30,-70,0,-36,-120][t]+'px,0) rotate('+[20,-24,8,-12,28][t]+'deg)'})),opts);
+  const roll=fold.animate(poses.map(n=>({transform:'translate3d('+(n-fw/2)+'px,0,0) skewX('+slope+'rad) scaleX('+dir+')'})),opts);
+  let flight=fly.animate([0,.27,.54,.8,1].map((n,t)=>({offset:n,transform:'translate3d('+((dir>0?1-n:n)*1.28*x-.14*x-fly.offsetWidth/2)+'px,'+[30,-70,0,-36,-120][t]+'px,0) rotate('+[20,-24,8,-12,28][t]+'deg)'})),opts);
   rustle();const out=title.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px) rotate(2deg)'}],{duration:280,delay:125,fill:'forwards'});
   await out.finished;index=target;update();out.cancel();
   title.animate([{opacity:0,transform:'translateY(-13px) rotate(-2deg)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'});
@@ -69,7 +81,7 @@ async function turn(){
   old.classList.remove('current');next.className='scene current';fold.style.display=fly.style.display='none';
   [move,roll,flight].forEach(a=>a.cancel());
  }else{index=target;update();old.classList.remove('current');next.classList.add('current')}
- running=false;if(desired!==index)turn();
+ aim();running=false;if(desired!==index)turn();
 }
 all('[data-friend]').forEach((el,i)=>el.onclick=()=>choose(i));
 all('[data-author]').forEach((el,i)=>el.onclick=()=>choose(i));

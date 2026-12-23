@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff0d4"><link rel="icon" href="icon.svg">
 <link rel="preload" href="Lora.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="Lora-Italic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=2"><script defer src="app.js?v=2"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -59,7 +59,7 @@
 <div><h2>Кому отправим<br><em>письмо?</em></h2><p>Выбери, кто напишет сказку, и укажи имя ребёнка. Именно так оно появится в письме.</p>
 <form id="builder">
 <fieldset><legend>От кого</legend><div class="authors"></div></fieldset>
-<label for="kid">Имя ребёнка</label><input id="kid" maxlength="24" autocomplete="off" type="text" placeholder="Например, Саша" required pattern=".*\S.*">
+<label for="kid">Имя ребёнка</label><input id="kid" name="recipient" spellcheck="false" maxlength="24" autocomplete="off" type="text" placeholder="Например, Саша" required pattern=".*\S.*">
 <button class="primary" type="submit"><svg><use href="#cart"/></svg>В корзину за 690 ₽</button></form></div>
 <div class="desk">
 <button class="envelope" data-read aria-label="Прочитать письмо с указанным именем">
