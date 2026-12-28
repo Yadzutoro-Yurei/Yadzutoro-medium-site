@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FAZA — Кинетика света</title>
+<meta name="description" content="Виртуальная выставка студии медиаискусства FAZA. Пройди сквозь четыре световые инсталляции. Интерактивный 3D-проект Yadzutoro.">
+<meta name="theme-color" content="#070a10">
+<meta property="og:title" content="FAZA — Кинетика света">
+<meta property="og:description" content="Четыре зала. Один непрерывный пролёт. Интерактивная 3D-выставка Yadzutoro.">
+<meta property="og:image" content="https://yadzutoro-yurei.github.io/Yadzutoro-medium-site/faza/silk.webp">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="faza.css?v=1">
+<script defer src="three.min.js"></script>
+<script defer src="stage.js?v=1"></script>
+<script defer src="fallback.js?v=1"></script>
+<script defer src="tour.js?v=1"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:fixed" aria-hidden="true"><defs>
+<symbol id="mark" viewBox="0 0 52 38"><g fill="none" stroke="currentColor" stroke-width="2.35" transform="translate(26 19) skewX(-23)"><ellipse rx="7.5" ry="17" cx="-11"/><ellipse rx="7.5" ry="17" cx="-3.7"/><ellipse rx="7.5" ry="17" cx="3.7"/><ellipse rx="7.5" ry="17" cx="11"/></g></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><g stroke="none" fill="currentColor"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></g></symbol>
+</defs></svg>
+<div id="rail" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+<main id="stage">
+ <canvas id="gallery" aria-hidden="true"></canvas>
+ <div class="shade"></div>
+ <header>
+  <a id="home" href="#prologue" aria-label="FAZA — к началу"><svg aria-hidden="true"><use href="#mark"/></svg>FAZA</a>
+  <nav aria-label="Меню">
+   <button id="rooms"><svg aria-hidden="true"><use href="#grid"/></svg>Все залы</button>
+   <button id="about">Студия</button>
+  </nav>
+  <div class="tools">
+   <button id="audio" aria-label="Звук" title="Включить звуковые эффекты" aria-pressed="false"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+   <button class="outline" id="contact">Обсудить проект <svg class="up" aria-hidden="true"><use href="#arrow"/></svg></button>
+   <button id="mobileMenu" aria-label="Меню" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#list"/></svg></button>
+  </div>
+ </header>
+ <section class="titles" aria-live="polite" aria-atomic="true">
+  <h1 id="title"><span>Кинетика</span> <span>света</span></h1>
+  <p id="subtitle">Студия медиаискусства</p>
+ </section>
+ <div class="actions">
+  <button id="tour" aria-label="Смотреть тур"><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="triangle" d="M7.1 4.7a.8.8 0 0 1 1.2-.7l12 7.3a.8.8 0 0 1 0 1.4L8.3 20a.8.8 0 0 1-1.2-.7Z"/><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></span>
+   <span id="watch">Смотреть тур</span><span id="seconds">00:36</span></button>
+  <button id="details"><svg aria-hidden="true"><use href="#plus"/></svg><span>Об объекте</span></button>
+ </div>
+ <div class="hint" id="hint"><svg viewBox="0 0 24 32" aria-hidden="true"><rect x="4" y="2" width="16" height="27" rx="8"/><path d="M12 8v5"/></svg><span>Прокрутите, чтобы войти</span></div>
+ <div class="foot">
+  <div id="stops" role="group" aria-label="Выбрать зал">
+   <button data-go="0" aria-current="step"><b>00</b><span>Пролог</span></button>
+   <button data-go="1"><b>01</b><span>Алый шёлк</span></button>
+   <button data-go="2"><b>02</b><span>Течение</span></button>
+   <button data-go="3"><b>03</b><span>Затмение</span></button>
+  </div>
+  <div class="move">
+   <button id="prev" class="circle" aria-label="Предыдущий зал"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+   <button id="next" class="circle" aria-label="Следующий зал"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+ <button id="still" aria-label="Остановить движение" title="Остановить движение" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M9 5v14m6-14v14"/><path class="triangle" d="M7 5l12 7-12 7Z"/></svg></button>
+ <div id="veil" aria-hidden="true"><svg><use href="#mark"/></svg><i></i></div>
+ <noscript>Для показа виртуальной выставки включите JavaScript в браузере.</noscript>
+</main>
+<dialog id="drawer" aria-labelledby="headline">
+ <div class="top"><span id="cap">FAZA</span><button class="circle" id="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#cross"/></svg></button></div>
+ <h2 id="headline"></h2>
+ <section id="index" hidden>
+   <div id="entries">
+    <button data-go="0"><b>00</b><span>Пролог</span><svg class="tile" aria-hidden="true"><use href="#mark"/></svg></button>
+    <button data-go="1"><b>01</b><span>Алый шёлк</span><img src="silk.webp" width="144" height="72" alt=""></button>
+    <button data-go="2"><b>02</b><span>Течение</span><img src="tide.webp" width="144" height="72" alt=""></button>
+    <button data-go="3"><b>03</b><span>Затмение</span><img src="eclipse.webp" width="144" height="72" alt=""></button>
+   </div>
+   <button class="line" data-open="studio">О студии <svg><use href="#arrow"/></svg></button>
+   <button class="line" data-open="brief">Обсудить проект <svg class="up"><use href="#arrow"/></svg></button>
+ </section>
+ <section id="studio" hidden>
+  <p>Мы придумываем световые инсталляции для выставок, сцен и городских пространств. Работаем с ритмом, материалами и тем, как человек движется через зал.</p>
+  <p>Сначала строим объёмную модель площадки, затем ставим свет и программируем движение. В этой галерее можно пройти маршрут целиком или выбрать отдельную работу.</p>
+  <button data-open="brief" class="solid">Обсудить проект <svg><use href="#arrow"/></svg></button>
+  <p class="note">FAZA — вымышленная студия. Интерактивный проект для портфолио Yadzutoro.</p>
+ </section>
+ <section id="work" hidden>
+  <p id="copy"></p>
+  <div class="fact"><span>Конструкция</span><strong id="material"></strong></div>
+  <div class="fact"><span>Взаимодействие</span><strong id="effect"></strong></div>
+  <button id="energize" class="solid">Дать импульс <svg><use href="#arrow"/></svg></button>
+  <p class="note">В зале нажми на сам объект или удерживай пробел. Чем дольше держишь, тем заметнее отклик.</p>
+ </section>
+ <section id="brief" hidden>
+  <p>Опиши площадку и идею. Из ответов соберём короткий бриф, который можно скопировать в переписку.</p>
+  <form id="form">
+   <label>Формат<select id="type"><option>Инсталляция для выставки</option><option>Сценография концерта</option><option>Презентация бренда</option><option>Городское пространство</option><option>Другой формат</option></select></label>
+   <label>Город и площадка<input id="where" autocomplete="off" placeholder="Например, Казань, выставочный зал" maxlength="100"></label>
+   <label>Идея проекта<textarea id="idea" rows="3" required maxlength="700" placeholder="Что должен почувствовать зритель?"></textarea></label>
+   <button class="solid" type="submit">Собрать бриф <svg><use href="#arrow"/></svg></button>
+  </form>
+  <div id="ready" hidden><label>Текст для сообщения<textarea id="message" rows="8"></textarea></label><button class="solid" id="copyBtn">Скопировать</button><button id="edit">Изменить</button><p role="status" id="status"></p></div>
+  <p class="note">Демопроект Yadzutoro. Текст остаётся в этом окне, данные никуда не отправляются.</p>
+ </section>
+</dialog>
+</body></html>
