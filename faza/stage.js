@@ -344,7 +344,8 @@ window.createFaza = function createFaza(canvas) {
   float q=(i+.5)/count;
   float cx=q-.5;
   float shake=sin(q*14.+time*.72);
-  float lock=smoothstep(.02+.29*abs(cx),.76+.2*abs(cx),drive);
+  float start=.13*abs(cx);
+  float lock=smoothstep(start,.93+start,drive);
   float breadth=hall<1.5?13.5:hall<2.5?17.2:28.;
   float ht=hall<1.5?6.68:hall<2.5?8.51:13.9;
   float arc=hall<1.5?.92:hall<2.5?1.64:0.;
@@ -382,8 +383,10 @@ window.createFaza = function createFaza(canvas) {
   c=mix(studio(v,normalize(vN),.2)*.31+fire*.085,c,edge);
   gl_FragColor=vec4(mix(c,air(c,vP),.48),1.);
  }`;
+ const shutters=[];
  for(let j=1;j<4;j++){
-  const n=[0,32,64,48][j],m=mat(screenV,screenF,{printMap:maps[j-1],hall:j,count:n});
+  const n=[0,32,64,48][j],m=mat(screenV,screenF,{printMap:maps[j-1],hall:j,count:n,drive:0});
+  shutters.push(m.uniforms.drive);
   let wall=repeat(arts[j],cube,m,n);
   wall.position.z=[0,0,-2.8,-7.2][j];
   wall.position.y=[0,.0,.3,1.3][j];
@@ -609,9 +612,13 @@ window.createFaza = function createFaza(canvas) {
  const accents=[[1,.255,.058],[1,.075,.014],[.18,.88,1],[1,.42,.055]].map(v=>vec(...v));
  function render(t,pos,vel,px,py,hold,loadIn=0,surge=0,sweep=0){
   const n=Math.min(3,Math.floor(pos)),q=pos-n,other=Math.min(n+1,3);
-  const cross=ramp(.34,.76,q),flying=sin(q*pi),through=ramp(.105,.38,q)*(1.-ramp(.48,.75,q));
+  // Spread the arrival across the whole approach. The slats ease once in the shader.
+  const cross=ramp(.25,.87,q),flying=sin(q*pi)**2;
+  const aperture=sat((q-.035)/.31)*sat((.97-q)/.53);
+  const through=ramp(0,1,aperture);
   U.time.value=t;U.motion.value=Math.min(1,Math.abs(vel)*1.64);
   U.drive.value=through;U.aim.value.set(px,py);
+  for(const u of shutters)u.value=aperture;
   U.charge.value=hold;U.impulse.value=surge;
   U.shade.value.copy(ambients[n]).lerp(ambients[other],cross);
   U.fire.value.copy(accents[n]).lerp(accents[other],cross);
@@ -620,19 +627,19 @@ window.createFaza = function createFaza(canvas) {
   const a=1.-ramp(.03,.31,q),b=ramp(.64,1.,q);
   const pan=a+b;
   const focus=mobile?0:1.62*(1.-narrow);
-  let lateral=mix(-1.32,1.26,n%2)+.32*sin(t*.31);
+  let lateral=mix(-1.29,1.29,n%2)+.32*sin(t*.31);
   const shake=sin(q*tau*1.5)*flying;
   const cx=(a*lateral+b*(-lateral+.64*sin(t*.31)))*(1.-narrow*.54)
-   +shake*1.32+px*(.29+hold*.58)+loadIn*1.44+sweep*(2.85-1.6*narrow);
+   +shake*.93+px*(.29+hold*.58)+loadIn*1.44+sweep*(2.85-1.6*narrow);
   const level=3.12+.68*narrow+.13*sin(t*.45)+py*.25+sweep*.98;
-  const cy=mix(4.18,level,pan)+flying*.58*sin(q*11.)+loadIn*1.64;
+  const cy=mix(4.18,level,pan)+flying*.38*sin(q*11.)+loadIn*1.64;
   camera.position.set(cx,cy,z);
   const ty=3.39+.12*narrow+py*.14+.09*sin(t*.45)+hold*.22;
   const tx=focus*.025+px*.26+loadIn*.25;
   look.set(tx+flying*.38,ty+flying*.41,z-stop+loadIn*4);
-  const roll=(.122*sin(tau*q*1.43)+.089*sin(q*tau))*flying+.17*loadIn+sweep*.064;
+  const roll=(.088*sin(tau*q*1.43)+.055*sin(q*tau))*flying+.17*loadIn+sweep*.064;
   camera.up.set(0,1,0);camera.lookAt(look);camera.rotateZ(roll);
-  camera.fov=46+6*narrow+flying*10-3.1*hold;
+  camera.fov=46+6*narrow+flying*7-3.1*hold;
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
   mirrorCam.position.copy(camera.position);mirrorCam.position.y=-cy;
   mirrorCam.fov=camera.fov;mirrorCam.updateProjectionMatrix();reverse.copy(look);reverse.y*=-1;
@@ -644,14 +651,14 @@ window.createFaza = function createFaza(canvas) {
     if(!show)continue;
     if(i<3)gaps[i].visible=offset>=-27.&&offset<10.;
     const sc=mobile?Math.min(1,aspect*(i===0?1.56:i===3?1.52:1.22)):1.-.09*narrow;
-    const scale=mix(sc,1.,ramp(.15,.45,q)*(1-ramp(.6,.95,q)));
+    const scale=mix(sc,1.,ramp(.09,.43,q)*(1-ramp(.48,.97,q)));
     const eyemobile=mobile?.89:0;
     const ax=i===0||i===3?focus:focus*.52;
     arts[i].position.set(ax,4.27+eyemobile,0);
     arts[i].scale.setScalar(scale);
-    arts[i].visible=offset>-5.8&&offset<38;
+    arts[i].visible=offset>-5.8&&offset<47;
     gates[i].forEach((door,k)=>{
-      const open=i<3?ramp(.15,.464,pos-i):0;
+      const open=i<3?ramp(.085,.51,pos-i):0;
       door.position.x=(1.81+open*4.4)*(k===0?-1:1);
     });
   }

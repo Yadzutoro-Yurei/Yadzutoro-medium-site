@@ -6,6 +6,7 @@ window.createAlternate=function(canvas){
  const color=['129,186,255','255,62,38','50,203,255','255,156,53'];
  let w,h,asp,cx,cy,cz,F,pan,tilt,front,ink,mid,sm,scale;
  const clamp=x=>Math.max(0,Math.min(x,1));
+ const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
  function at(x,y,z){
   const k=F/Math.max(.15,cz-z);
   return [w/2+(x-cx)*k+pan,h/2-(y-cy)*k+tilt,k]
@@ -125,13 +126,16 @@ window.createAlternate=function(canvas){
    span(q(-10,11.8,z),q(10,11.8,z),'#131b26',k*.36)
   }
   scale=sm?Math.min(1,asp*1.31):1;mid=sm?5.1:4.27;front=sm?0:1.23;
-  if(f>.13&&n<3){
-    cz+=42;pictures(n+1,t,0,hold);cz-=42;
+  if(f>.07&&n<3){
+    c.save();c.globalAlpha=ease((f-.07)/.31);
+    cz+=42;pictures(n+1,t,1-ease((f-.44)/.53),hold);cz-=42;c.restore();
   }
   if(f<.48||n===3){
-   let p=clamp((f-.13)*4.1);
+   let p=ease((f-.035)/.31);
+   c.save();c.globalAlpha=1-ease((f-.31)/.17);
    const v=at(front,mid,-3);glow(v[0],v[1],v[2]*8,ink,.65);
-   if(n===0)tube(t,hold,p,px,py);else pictures(n,t,p,hold)
+   if(n===0)tube(t,hold,p,px,py);else pictures(n,t,p,hold);
+   c.restore()
   }
   const ridge=Math.max(h*.58,at(0,0,0)[1]);
   if(ridge<h&&f<.23){
@@ -139,13 +143,15 @@ window.createAlternate=function(canvas){
    for(let i=0;i<h-ridge;i+=3)c.drawImage(canvas,0,ridge-i,w,3,sin(i*.51)*3.2,ridge-i,w,3);
    c.restore()
   }
-  if(f>.21&&f<.95){
+  if(f>.09&&f<.95){
+   c.save();c.globalAlpha=ease((f-.09)/.25);
    for(let i=18;i>=0;i--){
     const z=-11-i*.81;if(z>=cz)continue;
     const [x,y,k]=q(0,4.2,z);c.save();c.translate(x,y);c.rotate(.27*sin(i*.36));
     c.lineWidth=k*.54;c.strokeStyle='#11161f';c.strokeRect(-k*3.78,-k*3.78,k*7.56,k*7.56);
     c.lineWidth=k*.043;c.strokeStyle=i%3?'rgb('+ink+')':'#ff793b';c.strokeRect(-k*3.51,-k*3.51,k*7.02,k*7.02);c.restore()
    }
+   c.restore()
   }
   for(const [x,y,z,l] of dust){
     const zz=cz-((cz-z+132+t*.08)%32);

@@ -14,7 +14,9 @@ button:active{transform:scale(.96)}
 button:disabled{opacity:.34;cursor:default;pointer-events:none}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
 .up{transform:rotate(-45deg)}
-#rail{height:400vh;height:400svh;pointer-events:none}
+#rail{height:640vh;height:640svh;pointer-events:none;overflow-anchor:none}
+@media(pointer:fine){#rail{height:calc(100vh + 10800px);height:calc(100svh + clamp(10800px,1200svh,14400px))}}
+@media(prefers-reduced-motion:reduce){#rail{height:400vh;height:400svh}}
 #rail div{height:25%;scroll-snap-align:start}
 #stage,#gallery,.shade,#veil{position:fixed;inset:0;width:100%;height:100%}
 #stage{overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom}

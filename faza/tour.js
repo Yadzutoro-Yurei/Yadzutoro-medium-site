@@ -16,18 +16,24 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)'),canvas=$('#gallery')
 let quiet=reduce.matches,paused=false,wide=0,high=0,view,failed=false,scale=1,first=true,qualityCost=0,frames=0;
 let current=-1,position=0,dest=0,trip=null,show=false,elapsed=0,pausedShow=false;
 let t=0,last=0,moved=0,dirty=true,load=quiet?0:1,vx=0,vy=0,mx=0,my=0,charge=0,held=false,pulse=0,kick=0;
-let scrollTimer,step=0,prevScroll=0,ourY=-1,native=0,freeze=0;
+let step=0,ourY=-1,native=false,velocity=0,lensSpeed=0,lastSpeed=0;
 let frameId,sweep=0,displayOffset=NaN;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 function smooth(x){x=clamp(x);return x*x*(3-2*x)}
-const progress=u=>u*u*u*(10+u*(6*u-15));
-const timeLeft=s=>'00:'+('0'+Math.ceil(Math.max(0,36-s))).slice(-2);
+const REST=4.5,FLIGHT=6.5,CHAPTER=REST+FLIGHT,FINALE=9,TOTAL=3*CHAPTER+FINALE;
+// Integrate a smooth velocity ramp. No spike at the centre of the passage.
+function progress(u){
+ const edge=.29,x=Math.min(u,1-u),v=x/edge;
+ const p=(x<edge?edge*v*v*v*(1-.5*v):x-edge*.5)/(1-edge);
+ return u<.5?p:1-p
+}
+const timeLeft=s=>'00:'+('0'+Math.ceil(Math.max(0,TOTAL-s))).slice(-2);
 const goBtns=all('[data-go]');
 const title=$('.titles');
 const hint=$('#hint'),tip=hint.querySelector('span');
 function refreshHint(){
  const intro=!moved&&!show&&current===0;
- tip.textContent=intro?'Прокрути, чтобы войти':'Удерживай объект для отклика';
+ tip.textContent=intro?'Прокрути, чтобы войти':Math.abs(position-current)>.16?'Прокрути, чтобы продолжить':'Удерживай объект для отклика';
  hint.style.opacity=show||trip||pausedShow||quiet||native?'0':'1'
 }
 function label(n,instant=false){
@@ -39,7 +45,6 @@ function label(n,instant=false){
  }));
  $('#subtitle').textContent=data.sub;
  goBtns.forEach(btn=>{if(+btn.dataset.go===n)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current')});
- $('#prev').disabled=n===0;$('#next').disabled=n===3;
  refreshHint();
 }
 function syncMotion(){
@@ -50,41 +55,47 @@ function syncMotion(){
 function displayTour(){
  refreshHint();
  $('#tour').classList.toggle('running',show);
- const word=show?'Пауза':pausedShow?'Продолжить':elapsed===36?'Ещё раз':'Смотреть тур';
+ const word=show?'Пауза':pausedShow?'Продолжить':elapsed===TOTAL?'Ещё раз':'Смотреть тур';
  $('#tour').setAttribute('aria-label',word);$('#watch').textContent=word;
- $('#seconds').textContent=show||pausedShow?timeLeft(elapsed):'00:36';
+ $('#seconds').textContent=timeLeft(show||pausedShow?elapsed:0);
 }
 function track(){
  if(!step||dialog.open)return;
  const y=Math.round(position*step);
- if(Math.abs(y-scrollY)>.5){ourY=y;window.scrollTo(0,y)}
+ ourY=y;
+ if(Math.abs(y-scrollY)>.5)window.scrollTo(0,y)
 }
 function suspendTour(save){
- if(show||pausedShow||(!save&&elapsed===36)){pausedShow=save&&elapsed<36;show=false;if(!save)elapsed=0;displayTour()}
+ if(show)cancelFlightSound();
+ if(show||pausedShow||(!save&&elapsed===TOTAL)){pausedShow=save&&elapsed<TOTAL;show=false;if(!save)elapsed=0;displayTour()}
 }
 function stopNative(){
- clearTimeout(scrollTimer);native=0;
+ native=false;velocity=0;
 }
 function go(n,instant=false){
  n=clamp(n,0,3);
  stopNative();suspendTour(false);moved=1;$('#hint').style.opacity=0;
  dest=n;
  if(instant||quiet||Math.abs(n-position)<.006){trip=null;position=n;track();label(n,instant);refreshHint();request();return}
- trip={start:position,target:n,time:0,dur:Math.min(5.8,1.3+1.93*Math.pow(Math.abs(n-position),.69))};
+ const span=Math.abs(n-position);
+ trip={start:position,target:n,time:0,dur:3.35*span+1.55*Math.sqrt(Math.min(1,span))};
  swish(trip.dur);request()
 }
-function stepBy(d){go(clamp(Math.round(trip?dest:position)+d,0,3))}
+function stepBy(d){
+ const p=trip?dest:position;
+ go(d>0?Math.floor(p+.001)+1:Math.ceil(p-.001)-1)
+}
 function tour(){
  if(show){suspendTour(true);request();return}
  if(quiet){quiet=false;syncMotion()}
  trip=null;stopNative();moved=1;$('#hint').style.opacity=0;
  if(!pausedShow){
-  if(position>2.99){position=0;track();label(0,true);load=1}
-  elapsed=position<.04?0:Math.round(position)*9;
-  if(Math.abs(position-Math.round(position))>.02){
+  if(position>=2.9999){position=0;track();label(0,true);load=1}
+  elapsed=Math.round(position)*CHAPTER;
+  if(Math.abs(position-Math.round(position))>.0001){
    const f=position%1;let lo=0,hi=1;
    for(let i=0;i<16;i++){const m=(lo+hi)/2;if(progress(m)<f)lo=m;else hi=m}
-   elapsed=Math.floor(position)*9+4.5+lo*4.5
+   elapsed=Math.floor(position)*CHAPTER+REST+lo*FLIGHT
   }
  }
  show=true;pausedShow=false;displayTour();request()
@@ -93,26 +104,30 @@ function seekHash(){
  const n=shots.findIndex(s=>s.id===location.hash.slice(1));go(n<0?0:n,true);moved=n>0?1:0;$('#hint').style.opacity=moved?0:1;
  if(n>0)load=0;
 }
-function free(){
- if(dialog.open)return;
- if(show||trip||pausedShow){trip=null;suspendTour(false);dest=position;track()}
+function free(e){
+ if(dialog.open||e?.ctrlKey||e?.deltaY===0)return;
+ if(show||trip||pausedShow){velocity=lastSpeed;trip=null;suspendTour(false);dest=position;cancelFlightSound()}
 }
 function follow(){
- if(dialog.open||!step||(!native&&Math.abs(scrollY-ourY)<1.1)||show||trip)return;
+ if(dialog.open||!step||Math.abs(scrollY-ourY)<.51||show||trip)return;
+ ourY=-1;
  const raw=clamp(scrollY/step,0,3);
- if(Math.abs(position-raw)<.002&&!native)return;
- const origin=Math.round(position);
- if(!native){prevScroll=origin;native=1}
- moved=1;$('#hint').style.opacity=0;
- clearTimeout(scrollTimer);
- if(!quiet)dest=raw;
- scrollTimer=setTimeout(()=>{
-   if(!native)return;
-   let end=Math.round(raw);
-   if(Math.abs(raw-prevScroll)>.066&&end===prevScroll)end=clamp(prevScroll+Math.sign(raw-prevScroll),0,3);
-   go(end)
- },185);
+ if(!native){
+  suspendTour(false);native=true;moved=1;hint.style.opacity=0
+ }
+ dest=raw;
+ if(quiet){position=Math.round(raw);native=false}
+ else if((dest-position)*velocity<0)velocity=0;
  request()
+}
+// Analytic critically damped tracking. Never queue a move or choose a destination.
+function followFrame(dt){
+ const omega=25,x=position-dest,c=velocity+omega*x,decay=Math.exp(-omega*dt);
+ const next=(x+c*dt)*decay;
+ velocity=(velocity-omega*c*dt)*decay;
+ if(x*next<=0||Math.abs(next)<.000035){
+  position=dest;stopNative();refreshHint()
+ }else position=dest+next
 }
 addEventListener('wheel',free,{passive:true});
 // Taps on controls must never interrupt the tour before their own click action.
@@ -124,7 +139,8 @@ $('#tour').onclick=tour;
 $('#prev').onclick=()=>stepBy(-1);$('#next').onclick=()=>stepBy(1);
 goBtns.forEach(btn=>btn.onclick=()=>{if(dialog.open)dialog.close();go(+btn.dataset.go)});
 function motion(shouldStop){
- if(shouldStop){free();stopNative();load=0;position=Math.round(position);track();label(position,true);held=false;vx=vy=mx=my=kick=pulse=charge=sweep=0}
+ if(shouldStop){free();stopNative();load=0;position=Math.round(position);track();label(position,true);held=false;vx=vy=mx=my=kick=pulse=charge=sweep=lensSpeed=0}
+ else track();
  quiet=shouldStop;syncMotion();request();
 }
 $('#still').onclick=()=>motion(!quiet);
@@ -166,10 +182,20 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(e.code==='Space')held=false});
 addEventListener('blur',()=>{held=false});
 // Filtered air and mechanical transients only. Audio starts on explicit opt-in.
-let ctx,wind,master,airFilter,noiseData;
+let ctx,wind,master,airFilter,noiseData,flightSound;
+function cancelFlightSound(){
+ if(!flightSound)return;
+ const now=ctx.currentTime;
+ const gain=flightSound.gain,level=gain.value;
+ if(gain.cancelAndHoldAtTime)gain.cancelAndHoldAtTime(now);
+ else{gain.cancelScheduledValues(now);gain.setValueAtTime(level,now)}
+ flightSound.gain.setTargetAtTime(0,now,.032);flightSound=null
+}
 function swish(duration){
  if(!ctx||off)return;
+ if(duration>1.3)cancelFlightSound();
  const src=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter(),now=ctx.currentTime;
+ if(duration>1.3)flightSound=g;
  src.buffer=noiseData;src.loop=true;f.type='bandpass';f.Q.value=1.2;
  f.frequency.setValueAtTime(115,now);f.frequency.exponentialRampToValueAtTime(1320,now+duration*.51);
  f.frequency.exponentialRampToValueAtTime(125,now+duration);
@@ -240,15 +266,15 @@ function request(){
 function loop(ms){
  frameId=0;
  if(document.hidden||dialog.open||!view)return;
- const dt=last?Math.min(.18,(ms-last)/1000):.016;last=ms;
+ const dt=last?clamp((ms-last)/1000,.001,.085):.016;last=ms;
  if(!quiet)t+=dt;
  load=Math.max(0,load-dt*.51);
  const start=position;
  let accent=0,orbit=0;
  if(show||pausedShow){
    // Each stop has a camera move and its own kinetic cue. Both settle before the next flight.
-   const room=Math.min(3,Math.floor(elapsed/9));
-   const phase=clamp((elapsed-room*9)/(room===3?9:4.5));
+   const room=Math.min(3,Math.floor(elapsed/CHAPTER));
+   const phase=clamp((elapsed-room*CHAPTER)/(room===3?FINALE:REST));
    const arc=Math.sin(phase*Math.PI);
    orbit=arc*arc*(room%2===0?1:-1);
    accent=smooth((phase-.08)/.38)*(1-smooth((phase-.56)/.42))*(room===0?.63:1);
@@ -256,12 +282,12 @@ function loop(ms){
  sweep+=(orbit-sweep)*(1-Math.exp(-dt*5.2));
  if(show){
    const prior=elapsed;
-   elapsed=Math.min(36,elapsed+dt);
-   const n=Math.min(3,Math.floor(elapsed/9));
-   if(n<3&&prior<n*9+4.5&&elapsed>=n*9+4.5)swish(4.5);
-   position=n===3?3:n+progress(clamp((elapsed-n*9-4.5)/4.5));
+   elapsed=Math.min(TOTAL,elapsed+dt);
+   const n=Math.min(3,Math.floor(elapsed/CHAPTER)),departure=n*CHAPTER+REST;
+   if(n<3&&prior<departure&&elapsed>=departure)swish(FLIGHT);
+   position=n===3?3:n+progress(clamp((elapsed-departure)/FLIGHT));
    if(Math.ceil(prior)!==Math.ceil(elapsed))$('#seconds').textContent=timeLeft(elapsed);
-   if(elapsed>=36){show=false;displayTour()}
+   if(elapsed>=TOTAL){show=false;displayTour()}
    track()
  }else if(trip){
    trip.time+=dt;
@@ -269,23 +295,25 @@ function loop(ms){
    position=trip.start+(trip.target-trip.start)*progress(u);
    if(u===1){position=trip.target;trip=null;refreshHint()}
    track()
- }else if(native&&!quiet)position+=(dest-position)*(1-Math.exp(-dt*5.7));
+ }else if(native&&!quiet)followFrame(dt);
  const vel=(position-start)/dt;
+ lastSpeed=vel;
+ lensSpeed+=(Math.min(.5,Math.abs(vel))-lensSpeed)*(1-Math.exp(-dt*13));
  const n=Math.round(position);label(n);
  // Text follows the same clock as the camera, including on reverse and interrupted flights.
  const offset=position-n;
- if(offset!==displayOffset){
-   displayOffset=offset;
+ if(position!==displayOffset){
+   displayOffset=position;
+   $('#prev').disabled=position<=.001;$('#next').disabled=position>=2.999;
    const out=smooth((Math.abs(offset)-.065)/.21);
    title.style.opacity=String(1-out);
    title.style.transform=offset===0?'none':'translate3d(0,'+(-offset*84)+'px,0)';
-   title.style.clipPath=out===0?'none':'inset(-8% -10% '+(out*110-8)+'% -10%)'
  }
  vx+=(mx-vx)*(1-Math.exp(-dt*3.2));vy+=(my-vy)*(1-Math.exp(-dt*3.2));
  kick=Math.max(0,kick-dt*.58);pulse*=Math.exp(-dt*2.);
  charge+=((held?1:Math.max(kick,accent))-charge)*(1-Math.exp(-dt*5.5));
- if(!off&&ctx)airFilter.frequency.setTargetAtTime(165+position*52+Math.abs(vel)*405+charge*340,ctx.currentTime,.093);
- try{view.render(t,position,vel,quiet?0:vx,quiet?0:vy,quiet?0:charge,progress(load),quiet?0:pulse,quiet?0:sweep)}
+ if(!off&&ctx)airFilter.frequency.setTargetAtTime(165+position*52+lensSpeed*405+charge*340,ctx.currentTime,.093);
+ try{view.render(t,position,lensSpeed,quiet?0:vx,quiet?0:vy,quiet?0:charge,progress(load),quiet?0:pulse,quiet?0:sweep)}
  catch(e){if(failed)throw e;console.warn('Switching gallery renderer',e);fallback();request()}
  if(first){first=false;root.classList.add('loaded');last=0}
  if(!failed&&!quiet&&t>1.5&&scale>.6){
