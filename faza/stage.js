@@ -104,7 +104,7 @@ window.createFaza = function createFaza(canvas) {
    float pass=abs(p.z-cameraPosition.z+8.);
    if(kind>1.5){
     float on=.55+.45*wave(loc*.4+time*.85);
-    vec3 col=kind>3.5?vec3(.8,.92,1.)*1.35:kind>2.5?shade*2.7:fire*(on*.57+.52+spot(pass,1.));
+    vec3 col=kind>4.5?shade*(.58+.32*on):kind>3.5?vec3(.8,.92,1.)*1.35:kind>2.5?shade*2.7:fire*(on*.57+.52+spot(pass,1.));
     gl_FragColor=vec4(air(col,p),1.);return;
    }
    vec2 st=(abs(n.x)>.7?p.zy:(abs(n.y)>.7?p.xz:p.xy));
@@ -130,7 +130,7 @@ window.createFaza = function createFaza(canvas) {
    c+=shade*.14*spot(pass,.23);
    gl_FragColor=vec4(air(c,p),1.);
   }`;
- const [concrete,steel,amber,ice,white]=[0,1,2,3,4].map(kind=>mat(archV,architecture,{kind}));
+ const [concrete,steel,amber,ice,white,skylight]=[0,1,2,3,4,5].map(kind=>mat(archV,architecture,{kind}));
  const glows=mat(vert,vars+`
   uniform float strength;
   void main(){
@@ -205,9 +205,9 @@ window.createFaza = function createFaza(canvas) {
   beam(g,white,0,8.25,-9.5,7.4,.064,.05);
   beam(g,concrete,0,13,2,10.,.5,28);
   each(13,i=>beam(g,steel,0,11.46,15-i*2.08,9.,.52,.23));
-  each(12,i=>beam(g,ice,0,12.36,14-i*2.08,8.6,.08,1.7));
-  glow(g,0,8.36,-9.42,16,5.5,.75);
-  glow(g,1.1,6.6,-7.3,25,17,1.25);
+  each(12,i=>beam(g,skylight,0,12.36,14-i*2.08,8.6,.08,1.7));
+  glow(g,0,8.36,-9.42,16,5.5,.51);
+  glow(g,1.1,6.6,-7.3,25,17,.83);
   for(let i=0;i<3;i++){let p=panel(g,rays,i*3-3.4,5.72,-5.+i*.95,4.46,14);p.rotation.z=-.49}
   if(j===3)continue;
   const tunnel=group(g,0,0,0);gaps.push(tunnel);
@@ -301,7 +301,9 @@ window.createFaza = function createFaza(canvas) {
    c+=fire*strength*(.55*spot(u-.81,6.)+1.6*conductor+.23*end);
    c+=fire*(.42+.56*strength)*(1.-smoothstep(.08,.38,u))*(1.-pin);
    c=mix(c,c*.5,step(.91,fract(raw.w*.071))*shoulder);
-   c+=vec3(.5,.7,1.)*pow(max(dot(n,normalize(vec3(-.2,.82,.4))),0.),14.)*ao;
+   c+=vec3(.35,.52,.78)*pow(max(dot(n,normalize(vec3(-.2,.82,.4))),0.),14.)*ao;
+   c*=.81;
+   c=min(c,vec3(.61))+.38*(1.-exp(-2.2*max(vec3(0.),c-.61)));
    gl_FragColor=vec4(air(c,vP),1.);
   }`,{count:156});
  const center=group(arts[0]);
@@ -347,8 +349,8 @@ window.createFaza = function createFaza(canvas) {
   float ht=hall<1.5?6.68:hall<2.5?8.51:13.9;
   float arc=hall<1.5?.92:hall<2.5?1.64:0.;
   float theta=-arc*cx+side*lock*1.52;
-  if(hall<1.5)theta+=shake*.095+.19*aim.x*cos(q*12.);
-  vec3 p=position*vec3(breadth/count*(hall<1.5?.961:1.002),ht,.094);
+  if(hall<1.5)theta+=shake*.095+.19*aim.x*cos(q*12.)+charge*.79*sin(q*TAU*1.8-time*2.);
+  vec3 p=position*vec3(breadth/count*(hall<1.5?.98:1.012),ht,.094);
   local=position;vUv=vec2(q+position.x/count,position.y+.5);
   p.xz=turn(-theta)*p.xz;
   vec3 N=normal;N.xz=turn(-theta)*N.xz;
@@ -418,7 +420,7 @@ window.createFaza = function createFaza(canvas) {
    float fold=sin(x*.83-time*1.03+z*.57)+.53*cos(x*.61+time*.75+z*.84);
    float d=distance(vec2(x,z),vec2(aim.x*6.,aim.y*4.));
    float b=sin(1.7*d-time*2.)*exp(-.51*d);
-   float y=2.45+.91*fold+charge*.65+b*.7+impulse*.6;
+   float y=2.45+.91*fold+charge*(.48+1.12*sin(1.34*d-time*3.1))+b*.7+impulse*.6;
    float veil=smoothstep(0.,1.,abs(x)*.21);
    y-=veil*1.05;
    float tip=2.9+1.22*sin(7.*u+time*.7)+.6*elem.w;
@@ -434,7 +436,7 @@ window.createFaza = function createFaza(canvas) {
   varying float phase,twig;
   void main(){
    vec3 col=mix(vec3(.075,.58,.9),vec3(.8,1.,1.),smoothstep(.5,.96,twig));
-   float e=.16+pow(twig,9.)*1.65+.33*pow(wave(13.*twig+time*1.8+phase*2.),9.);
+   float e=.13+pow(twig,9.)*1.36+.29*pow(wave(13.*twig+time*1.8+phase*2.),9.);
    gl_FragColor=vec4(col*e*phase,1.);
   }`,{cols:simple?46:68},luminous);
  repeat(arts[2],plane,fiber,(simple?46:68)*18);
@@ -518,7 +520,7 @@ window.createFaza = function createFaza(canvas) {
    float seam=smoothstep(.497,.4998,max(line.x,line.y));
    float ao=exp(-.108*dot(vP.xz-vec2(1.,contact),vP.xz-vec2(1.,contact)));
    float etch=spot(abs(vP.x)-5.13,8.);
-   vec3 c=shade*(.081+.055*ripples.x)*(.42+.68*patches.z)+mirror*(.13+.34*wet+.25*graze);
+   vec3 c=shade*(.081+.055*ripples.x)*(.42+.68*patches.z)+mirror*(.23+.40*wet+.29*graze);
    c+=fire*etch*.24;
    c*=1.-.34*seam;
    c*=1.-.4*ao;
@@ -579,10 +581,11 @@ window.createFaza = function createFaza(canvas) {
     src=src*.55+.25*texture2D(colorMap,vUv-shift).rgb+.2*texture2D(colorMap,vUv-2.*shift).rgb;
    }
    vec3 bloom=texture2D(halo,vUv).rgb;
-   vec3 c=src+bloom*(.47+.28*motion);
+   vec3 c=src+bloom*(.34+.32*motion);
    c+=shade*.045*exp(-dot(delta,delta)*6.);
    c=(c-.17)*1.06+.17;
    c*=1.-r*.78;
+   c=min(c,vec3(.805))+.205*(1.-exp(-5.*max(vec3(0.),c-.805)));
    c+=.027*(texture2D(grit,gl_FragCoord.xy/256.+vec2(fract(time*.44),0.)).r-.5);
    gl_FragColor=vec4(c,1.);
  }`,{colorMap:beauty.texture,halo:bright.texture});
@@ -594,6 +597,9 @@ window.createFaza = function createFaza(canvas) {
   const px=Math.min(devicePixelRatio||1.1,simple?1.55:1.75,Math.sqrt((simple?1100000:2350000)/(w*h)))*ratio;
   W=Math.max(2,Math.round(w*px));H=Math.max(2,Math.round(h*px));
   gpu.setSize(W,H,false);U.res.value.set(W,H);
+  // Multisample hard edges only on full quality desktop targets. The mirror stays inexpensive.
+  const samples=gpu.capabilities.isWebGL2&&!simple&&ratio>.96&&W*H<2050000?Math.min(gpu.capabilities.maxSamples,4):0;
+  if(samples!==beauty.samples){beauty.dispose();beauty.samples=samples}
   beauty.setSize(W,H);reflect.setSize(Math.ceil(W*(simple?.4:.52)),Math.ceil(H*(simple?.4:.52)));
   const f=simple?7:5;
   bright.setSize(Math.ceil(W/f),Math.ceil(H/f));ping.setSize(bright.width,bright.height);
@@ -601,7 +607,7 @@ window.createFaza = function createFaza(canvas) {
  }
  const ambients=[[.36,.51,.73],[.51,.19,.175],[.12,.51,.7],[.71,.405,.206]].map(v=>vec(...v));
  const accents=[[1,.255,.058],[1,.075,.014],[.18,.88,1],[1,.42,.055]].map(v=>vec(...v));
- function render(t,pos,vel,px,py,hold,loadIn=0,surge=0){
+ function render(t,pos,vel,px,py,hold,loadIn=0,surge=0,sweep=0){
   const n=Math.min(3,Math.floor(pos)),q=pos-n,other=Math.min(n+1,3);
   const cross=ramp(.34,.76,q),flying=sin(q*pi),through=ramp(.105,.38,q)*(1.-ramp(.48,.75,q));
   U.time.value=t;U.motion.value=Math.min(1,Math.abs(vel)*1.64);
@@ -609,22 +615,22 @@ window.createFaza = function createFaza(canvas) {
   U.charge.value=hold;U.impulse.value=surge;
   U.shade.value.copy(ambients[n]).lerp(ambients[other],cross);
   U.fire.value.copy(accents[n]).lerp(accents[other],cross);
-  const stop=12.5;
+  const stop=13.45;
   const z=stop-pos*42-loadIn*7;
   const a=1.-ramp(.03,.31,q),b=ramp(.64,1.,q);
   const pan=a+b;
-  const focus=mobile?0:1.38*(1.-narrow);
+  const focus=mobile?0:1.62*(1.-narrow);
   let lateral=mix(-1.32,1.26,n%2)+.32*sin(t*.31);
   const shake=sin(q*tau*1.5)*flying;
   const cx=(a*lateral+b*(-lateral+.64*sin(t*.31)))*(1.-narrow*.54)
-   +shake*1.32+px*(.29+hold*.58)+loadIn*1.44;
-  const level=1.84+.13*sin(t*.45)+py*.25;
+   +shake*1.32+px*(.29+hold*.58)+loadIn*1.44+sweep*(2.85-1.6*narrow);
+  const level=3.12+.68*narrow+.13*sin(t*.45)+py*.25+sweep*.98;
   const cy=mix(4.18,level,pan)+flying*.58*sin(q*11.)+loadIn*1.64;
   camera.position.set(cx,cy,z);
-  const ty=3.79+py*.14+.09*sin(t*.45)+hold*.22;
+  const ty=3.39+.12*narrow+py*.14+.09*sin(t*.45)+hold*.22;
   const tx=focus*.025+px*.26+loadIn*.25;
   look.set(tx+flying*.38,ty+flying*.41,z-stop+loadIn*4);
-  const roll=(.122*sin(tau*q*1.43)+.089*sin(q*tau))*flying+.17*loadIn;
+  const roll=(.122*sin(tau*q*1.43)+.089*sin(q*tau))*flying+.17*loadIn+sweep*.064;
   camera.up.set(0,1,0);camera.lookAt(look);camera.rotateZ(roll);
   camera.fov=46+6*narrow+flying*10-3.1*hold;
   camera.updateProjectionMatrix();camera.updateMatrixWorld();
@@ -637,7 +643,7 @@ window.createFaza = function createFaza(canvas) {
     halls[i].visible=show;
     if(!show)continue;
     if(i<3)gaps[i].visible=offset>=-27.&&offset<10.;
-    const sc=mobile?Math.min(1,aspect*(i===0?1.46:i===3?1.42:1.13)):1.-.09*narrow;
+    const sc=mobile?Math.min(1,aspect*(i===0?1.56:i===3?1.52:1.22)):1.-.09*narrow;
     const scale=mix(sc,1.,ramp(.15,.45,q)*(1-ramp(.6,.95,q)));
     const eyemobile=mobile?.89:0;
     const ax=i===0||i===3?focus:focus*.52;

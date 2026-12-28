@@ -17,13 +17,19 @@ let quiet=reduce.matches,paused=false,wide=0,high=0,view,failed=false,scale=1,fi
 let current=-1,position=0,dest=0,trip=null,show=false,elapsed=0,pausedShow=false;
 let t=0,last=0,moved=0,dirty=true,load=quiet?0:1,vx=0,vy=0,mx=0,my=0,charge=0,held=false,pulse=0,kick=0;
 let scrollTimer,step=0,prevScroll=0,ourY=-1,native=0,freeze=0;
-let frameId;
+let frameId,sweep=0,displayOffset=NaN;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b));
 function smooth(x){x=clamp(x);return x*x*(3-2*x)}
 const progress=u=>u*u*u*(10+u*(6*u-15));
 const timeLeft=s=>'00:'+('0'+Math.ceil(Math.max(0,36-s))).slice(-2);
 const goBtns=all('[data-go]');
 const title=$('.titles');
+const hint=$('#hint'),tip=hint.querySelector('span');
+function refreshHint(){
+ const intro=!moved&&!show&&current===0;
+ tip.textContent=intro?'Прокрути, чтобы войти':'Удерживай объект для отклика';
+ hint.style.opacity=show||trip||pausedShow||quiet||native?'0':'1'
+}
 function label(n,instant=false){
  if(current===n)return;
  current=n;
@@ -32,19 +38,17 @@ function label(n,instant=false){
   const e=document.createElement('span');e.textContent=line;return i?[' ',e]:[e]
  }));
  $('#subtitle').textContent=data.sub;
- if(!quiet&&!instant){
-  title.getAnimations().forEach(a=>a.cancel());
-  title.animate([{opacity:0,transform:'translateY(17px)',clipPath:'inset(0 0 100% 0)'},{opacity:1,transform:'none',clipPath:'inset(0 0 -7% 0)'}],{duration:790,easing:'cubic-bezier(.16,1,.3,1)'})
- }
  goBtns.forEach(btn=>{if(+btn.dataset.go===n)btn.setAttribute('aria-current','step');else btn.removeAttribute('aria-current')});
  $('#prev').disabled=n===0;$('#next').disabled=n===3;
- $('#hint').style.opacity=n===0&&!moved?'1':'0';
+ refreshHint();
 }
 function syncMotion(){
+ refreshHint();
  const b=$('#still');b.setAttribute('aria-pressed',String(quiet));
  b.title=quiet?'Включить движение':'Остановить движение';b.setAttribute('aria-label',b.title);
 }
 function displayTour(){
+ refreshHint();
  $('#tour').classList.toggle('running',show);
  const word=show?'Пауза':pausedShow?'Продолжить':elapsed===36?'Ещё раз':'Смотреть тур';
  $('#tour').setAttribute('aria-label',word);$('#watch').textContent=word;
@@ -56,7 +60,7 @@ function track(){
  if(Math.abs(y-scrollY)>.5){ourY=y;window.scrollTo(0,y)}
 }
 function suspendTour(save){
- if(show||pausedShow){pausedShow=save&&elapsed<36;show=false;if(!save)elapsed=0;displayTour()}
+ if(show||pausedShow||(!save&&elapsed===36)){pausedShow=save&&elapsed<36;show=false;if(!save)elapsed=0;displayTour()}
 }
 function stopNative(){
  clearTimeout(scrollTimer);native=0;
@@ -65,7 +69,7 @@ function go(n,instant=false){
  n=clamp(n,0,3);
  stopNative();suspendTour(false);moved=1;$('#hint').style.opacity=0;
  dest=n;
- if(instant||quiet||Math.abs(n-position)<.006){trip=null;position=n;track();label(n,instant);request();return}
+ if(instant||quiet||Math.abs(n-position)<.006){trip=null;position=n;track();label(n,instant);refreshHint();request();return}
  trip={start:position,target:n,time:0,dur:Math.min(5.8,1.3+1.93*Math.pow(Math.abs(n-position),.69))};
  swish(trip.dur);request()
 }
@@ -94,7 +98,7 @@ function free(){
  if(show||trip||pausedShow){trip=null;suspendTour(false);dest=position;track()}
 }
 function follow(){
- if(dialog.open||!step||Math.abs(scrollY-ourY)<1.1||show||trip)return;
+ if(dialog.open||!step||(!native&&Math.abs(scrollY-ourY)<1.1)||show||trip)return;
  const raw=clamp(scrollY/step,0,3);
  if(Math.abs(position-raw)<.002&&!native)return;
  const origin=Math.round(position);
@@ -111,7 +115,8 @@ function follow(){
  request()
 }
 addEventListener('wheel',free,{passive:true});
-addEventListener('touchstart',free,{passive:true});
+// Taps on controls must never interrupt the tour before their own click action.
+addEventListener('touchmove',free,{passive:true});
 addEventListener('scroll',follow,{passive:true});
 addEventListener('hashchange',seekHash);
 $('#home').onclick=e=>{e.preventDefault();go(0)};
@@ -119,7 +124,7 @@ $('#tour').onclick=tour;
 $('#prev').onclick=()=>stepBy(-1);$('#next').onclick=()=>stepBy(1);
 goBtns.forEach(btn=>btn.onclick=()=>{if(dialog.open)dialog.close();go(+btn.dataset.go)});
 function motion(shouldStop){
- if(shouldStop){free();stopNative();load=0;position=Math.round(position);track();label(position,true);vx=vy=mx=my=kick=pulse=charge=0}
+ if(shouldStop){free();stopNative();load=0;position=Math.round(position);track();label(position,true);held=false;vx=vy=mx=my=kick=pulse=charge=sweep=0}
  quiet=shouldStop;syncMotion();request();
 }
 $('#still').onclick=()=>motion(!quiet);
@@ -239,6 +244,16 @@ function loop(ms){
  if(!quiet)t+=dt;
  load=Math.max(0,load-dt*.51);
  const start=position;
+ let accent=0,orbit=0;
+ if(show||pausedShow){
+   // Each stop has a camera move and its own kinetic cue. Both settle before the next flight.
+   const room=Math.min(3,Math.floor(elapsed/9));
+   const phase=clamp((elapsed-room*9)/(room===3?9:4.5));
+   const arc=Math.sin(phase*Math.PI);
+   orbit=arc*arc*(room%2===0?1:-1);
+   accent=smooth((phase-.08)/.38)*(1-smooth((phase-.56)/.42))*(room===0?.63:1);
+ }
+ sweep+=(orbit-sweep)*(1-Math.exp(-dt*5.2));
  if(show){
    const prior=elapsed;
    elapsed=Math.min(36,elapsed+dt);
@@ -252,19 +267,25 @@ function loop(ms){
    trip.time+=dt;
    const u=clamp(trip.time/trip.dur);
    position=trip.start+(trip.target-trip.start)*progress(u);
-   if(u===1){position=trip.target;trip=null}
+   if(u===1){position=trip.target;trip=null;refreshHint()}
    track()
  }else if(native&&!quiet)position+=(dest-position)*(1-Math.exp(-dt*5.7));
  const vel=(position-start)/dt;
  const n=Math.round(position);label(n);
- const out=smooth((Math.abs(position-n)-.08)/.19);
- title.style.opacity=String(1-out);
- title.style.transform='translate3d(0,'+((position-n)*-76)+'px,0)';
+ // Text follows the same clock as the camera, including on reverse and interrupted flights.
+ const offset=position-n;
+ if(offset!==displayOffset){
+   displayOffset=offset;
+   const out=smooth((Math.abs(offset)-.065)/.21);
+   title.style.opacity=String(1-out);
+   title.style.transform=offset===0?'none':'translate3d(0,'+(-offset*84)+'px,0)';
+   title.style.clipPath=out===0?'none':'inset(-8% -10% '+(out*110-8)+'% -10%)'
+ }
  vx+=(mx-vx)*(1-Math.exp(-dt*3.2));vy+=(my-vy)*(1-Math.exp(-dt*3.2));
  kick=Math.max(0,kick-dt*.58);pulse*=Math.exp(-dt*2.);
- charge+=((held?1:kick)-charge)*(1-Math.exp(-dt*5.5));
+ charge+=((held?1:Math.max(kick,accent))-charge)*(1-Math.exp(-dt*5.5));
  if(!off&&ctx)airFilter.frequency.setTargetAtTime(165+position*52+Math.abs(vel)*405+charge*340,ctx.currentTime,.093);
- try{view.render(t,position,vel,quiet?0:vx,quiet?0:vy,quiet?0:charge,progress(load),quiet?0:pulse)}
+ try{view.render(t,position,vel,quiet?0:vx,quiet?0:vy,quiet?0:charge,progress(load),quiet?0:pulse,quiet?0:sweep)}
  catch(e){if(failed)throw e;console.warn('Switching gallery renderer',e);fallback();request()}
  if(first){first=false;root.classList.add('loaded');last=0}
  if(!failed&&!quiet&&t>1.5&&scale>.6){

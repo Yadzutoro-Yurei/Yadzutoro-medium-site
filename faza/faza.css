@@ -20,7 +20,9 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;strok
 #stage{overflow:hidden;isolation:isolate;touch-action:pan-y pinch-zoom}
 #gallery{display:block;cursor:grab;touch-action:pan-y pinch-zoom;outline:none}
 #gallery:active{cursor:grabbing}
-.shade{pointer-events:none;background:linear-gradient(180deg,#01050da1,transparent 22%,transparent 55%,#0104093b 72%,#020406cf),radial-gradient(ellipse 52% 64% at 8% 74%,#0103069c,transparent)}
+.shade{pointer-events:none;background:linear-gradient(180deg,#01050de0,#01050d80 10%,transparent 23%,transparent 55%,#0104091c 72%,#020406b5),radial-gradient(ellipse 53% 64% at 8% 74%,#010306b0,transparent)}
+header button,header a,.titles,.actions,.hint,#stops button{text-shadow:0 1px 5px #0008,0 2px 18px #0006}
+.outline:hover{text-shadow:none}
 header,.foot,.move,.tools,nav,.actions,.hint,.top{display:flex;align-items:center}
 header,.foot{position:absolute;left:var(--edge);right:var(--edge);justify-content:space-between}
 header{top:max(env(safe-area-inset-top),clamp(20px,4svh,65px));font-size:14px;letter-spacing:-.02em}
@@ -135,7 +137,7 @@ input,textarea,select{display:block;width:100%;border:1px solid #ffffff43;color:
  .move{gap:7px}
  #stops button{font-size:13px;justify-content:center;padding-top:9px}
  #stops b{font-size:12px}#stops span{display:none}#stops{gap:6px}
- .shade{background:linear-gradient(180deg,#02050bc9,transparent 19%,transparent 43%,#06070a36 55%,#010306c2 73%,#010307ee 106%)}
+ .shade{background:linear-gradient(180deg,#02050be0,#01030973 9%,transparent 20%,transparent 45%,#06070a1a 56%,#01030698 73%,#010307df 106%)}
  #still{top:calc(17svh + 8px);right:var(--edge);width:35px;height:35px}
 }
 @media(max-width:360px){.actions{font-size:13px}#seconds{display:none}#details svg{width:20px;height:20px}}
